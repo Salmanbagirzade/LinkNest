@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Salman Bağırzadə | App Launcher</title>
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#0b0f17">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%232f81f7'/><text x='50' y='67' font-size='52' font-family='Arial' font-weight='bold' fill='white' text-anchor='middle'>S</text></svg>">
+    <style>
+        :root {
+            --bg-gradient: radial-gradient(circle at 15% 15%, #162136 0%, #0b0f17 55%, #070a10 100%);
+            --panel-bg: rgba(20, 27, 41, 0.72);
+            --card-bg: rgba(24, 32, 48, 0.68);
+            --card-hover: rgba(33, 44, 66, 0.85);
+            --border-glass: rgba(255, 255, 255, 0.08);
+            --border-highlight: rgba(110, 175, 255, 0.35);
+            --text-main: #f3f6fc;
+            --text-muted: #8b9bb4;
+            --cyan-glow: #5ec2ff;
+            --cyan-btn: linear-gradient(135deg, #7be0ff 0%, #3aa0ff 100%);
+            --danger: #ff5c6c;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+        }
+
+        body {
+            background: var(--bg-gradient);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 28px 20px;
+        }
+
+        /* Əsas Glass Container */
+        .dashboard-wrapper {
+            width: 100%;
+            max-width: 1220px;
+            background: var(--panel-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--border-glass);
+            border-radius: 24px;
+            padding: 22px;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.65);
+            position: relative;
+        }
+
+        /* Yuxarı Bar */
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+            padding-bottom: 20px;
+            margin-bottom: 22px;
+            border-bottom: 1px solid var(--border-glass);
+        }
+
+        .profile-box {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            cursor: pointer;
+            padding: 6px 12px 6px 6px;
+            border-radius: 50px;
+            transition: background 0.2s;
+        }
+
+        .profile-box:hover {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .avatar {
+            width: 46px;
+            height: 46px;
+            border-radius: 50%;
+            border: 2px solid var(--cyan-glow);
+            background: #1d283a;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: var(--cyan-glow);
+            overflow: hidden;
+            box-shadow: 0 0 15px rgba(94, 194, 255, 0.3);
+        }
+
+        .avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .user-name {
+            font-size: 1.15rem;
+            font-weight: 600;
+            letter-spacing: -0.2px;
+        }
+
+        .status-dot {
+            width: 9px;
+            height: 9px;
+            background-color: #3fb950;
+            border-radius: 50%;
+            box-shadow: 0 0 8px #3fb950;
+        }
+
+        /* Sağdakı Vidjetlər */
+        .widgets-area {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .widget-pill {
+            background: rgba(15, 20, 32, 0.75);
+            border: 1px solid var(--border-glass);
+            border-radius: 14px;
+            padding: 10px 18px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            height: 48px;
+        }
+
+        .clock-text {
+            font-size: 1.25rem;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .weather-box {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .weather-temp {
+            font-size: 1rem;
+            font-weight: 600;
+        }
+
+        .weather-city {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            display: block;
+            line-height: 1.1;
+        }
+
+        .date-text {
+            font-size: 0.95rem;
+            font-weight: 500;
+            color: var(--text-main);
+        }
+
+        /* Parlaq + Düyməsi */
+        .plus-btn {
+            width: 56px;
+            height: 48px;
+            border-radius: 14px;
+            border: none;
+            background: var(--cyan-btn);
+            color: #061320;
+            font-size: 1.7rem;
+            font-weight: 500;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 22px rgba(94, 194, 255, 0.45);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .plus-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 0 30px rgba(94, 194, 255, 0.7);
+        }
+
+        /* Proqramlar Şəbəkəsi */
+        .apps-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 18px;
+        }
+
+        @media (max-width: 1024px) {
+            .apps-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+        @media (max-width: 600px) {
+            .apps-grid { grid-template-columns: 1fr; }
+        }
+
+        .app-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-glass);
+            border-radius: 18px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: transform 0.22s ease, border-color 0.22s ease, background 0.22s ease;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .app-card:hover {
+            transform: translateY(-4px);
+            background: var(--card-hover);
+            border-color: var(--border-highlight);
+        }
+
+        /* Kartın yuxarısı: İkon + Mini Önizləmə */
+        .card-top {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 14px;
+        }
+
+        .app-logo {
+            width: 52px;
+            height: 52px;
+            min-width: 52px;
+            border-radius: 14px;
+            background: linear-gradient(145deg, #1b2538, #111723);
+            border: 1px solid var(--border-glass);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--cyan-glow);
+            overflow: hidden;
+        }
+
+        .app-logo img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .mini-preview {
+            flex: 1;
+            height: 58px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #131b2b 0%, #1d2a42 100%);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            padding: 8px 10px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .preview-dots {
+            display: flex;
+            gap: 4px;
+        }
+
+        .preview-dots span {
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.25);
+        }
+
+        .preview-label {
+            font-size: 0.72rem;
+            font-weight: 600;
+            color: rgba(255, 255, 255, 0.85);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            text-align: center;
+            margin-bottom: 4px;
+        }
+
+        /* Kartın orta hissəsi: Ad və Link */
+        .card-info {
+            margin-bottom: 14px;
+        }
+
+        .card-title {
+            font-size: 1.05rem;
+            font-weight: 600;
+            color: var(--text-main);
+            margin-bottom: 3px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .card-domain {
+            font-size: 0.82rem;
+            color: var(--text-muted);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* Kartın altındakı 3 düymə (Aç, Redaktə et, Kopyala/Sil) */
+        .card-actions {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+        }
+
+        .action-btn {
+            background: rgba(14, 19, 30, 0.65);
+            border: 1px solid var(--border-glass);
+            border-radius: 10px;
+            height: 34px;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .action-btn:hover {
+            background: rgba(94, 194, 255, 0.15);
+            border-color: var(--cyan-glow);
+            color: var(--text-main);
+        }
+
+        .action-btn.delete-action:hover {
+            background: rgba(255, 92, 108, 0.18);
+            border-color: var(--danger);
+            color: var(--danger);
+        }
+
+        .action-btn svg {
+            width: 15px;
+            height: 15px;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 2;
+        }
+
+        /* Sağ yuxarıdan açılan Popover Menyu (Şəkildəki kimi) */
+        .add-popover {
+            position: absolute;
+            top: 84px;
+            right: 22px;
+            width: 310px;
+            background: rgba(17, 23, 36, 0.96);
+            backdrop-filter: blur(24px);
+            border: 1px solid var(--border-highlight);
+            border-radius: 18px;
+            padding: 20px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75);
+            z-index: 100;
+            display: none;
+        }
+
+        .add-popover.active {
+            display: block;
+            animation: fadeInDown 0.18s ease-out;
+        }
+
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .popover-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .popover-header h3 {
+            font-size: 1.05rem;
+            font-weight: 600;
+        }
+
+        .close-popover {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 1.3rem;
+            cursor: pointer;
+        }
+
+        .form-field {
+            margin-bottom: 13px;
+        }
+
+        .form-field label {
+            display: block;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+        }
+
+        .form-field input[type="text"] {
+            width: 100%;
+            background: rgba(10, 14, 22, 0.85);
+            border: 1px solid var(--border-glass);
+            border-radius: 10px;
+            padding: 10px 12px;
+            color: var(--text-main);
+            font-size: 0.9rem;
+            outline: none;
+        }
+
+        .form-field input[type="text"]:focus {
+            border-color: var(--cyan-glow);
+        }
+
+        .icon-upload-box {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            background: rgba(10, 14, 22, 0.85);
+            border: 1px dashed var(--text-muted);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+            color: var(--text-muted);
+            cursor: pointer;
+            overflow: hidden;
+            transition: border-color 0.2s, color 0.2s;
+        }
+
+        .icon-upload-box:hover {
+            border-color: var(--cyan-glow);
+            color: var(--cyan-glow);
+        }
+
+        .icon-upload-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .save-submit-btn {
+            width: 100%;
+            margin-top: 8px;
+            padding: 11px;
+            border-radius: 10px;
+            border: none;
+            background: var(--cyan-btn);
+            color: #061320;
+            font-weight: 600;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+
+        .save-submit-btn:hover {
+            opacity: 0.92;
+        }
+
+        /* Toast Bildiriş */
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            background: #1b263b;
+            border: 1px solid var(--cyan-glow);
+            color: var(--text-main);
+            padding: 10px 18px;
+            border-radius: 10px;
+            font-size: 0.88rem;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25s;
+            z-index: 200;
+        }
+
+        .toast.show { opacity: 1; }
+    </style>
+</head>
+<body>
+
+<div class="dashboard-wrapper">
+    <!-- Yuxarı Panel -->
+    <div class="top-bar">
+        <div class="profile-box" id="profileTrigger" title="Profil şəkli və ya adı dəyiş">
+            <div class="avatar" id="userAvatar">SB</div>
+            <div class="user-info">
+                <span class="user-name" id="displayUserName">Salman Bağırzadə</span>
+                <span class="status-dot"></span>
+            </div>
+            <input type="file" id="profilePhotoInput" accept="image/*" style="display:none;">
+        </div>
+
+        <div class="widgets-area">
+            <div class="widget-pill">
+                <span class="clock-text" id="liveClock">13:38</span>
+            </div>
+
+            <div class="widget-pill">
+                <div class="weather-box">
+                    <span style="font-size: 1.25rem;" id="weatherIcon">⛅</span>
+                    <div>
+                        <span class="weather-temp" id="weatherTemp">14°C</span>
+                        <span class="weather-city">Bakı</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="widget-pill">
+                <span class="date-text" id="liveDate">05 Dekabr 2026</span>
+            </div>
+
+            <button class="plus-btn" id="togglePopoverBtn" title="Yeni sayt / proqram əlavə et">+</button>
+        </div>
+    </div>
+
+    <!-- Açılan Add New Website Pəncərəsi -->
+    <div class="add-popover" id="addPopover">
+        <div class="popover-header">
+            <h3 id="formTitle">Yeni Proqram Əlavə Et</h3>
+            <button class="close-popover" id="closePopoverBtn">&times;</button>
+        </div>
+        <form id="siteForm">
+            <input type="hidden" id="editIndex" value="-1">
+            <div class="form-field">
+                <label>Proqram / Sayt Adı</label>
+                <input type="text" id="siteName" placeholder="Məs: Portfolio Saytım" required>
+            </div>
+            <div class="form-field">
+                <label>URL Link</label>
+                <input type="text" id="siteUrl" placeholder="https://salmanbagirzade.github.io/..." required>
+            </div>
+            <div class="form-field">
+                <label>Profil İkonu (İstəyə bağlı)</label>
+                <div class="icon-upload-box" id="iconUploadBox" title="Şəkil seç">
+                    <span id="iconPlaceholder">+</span>
+                </div>
+                <input type="file" id="siteIconInput" accept="image/*" style="display:none;">
+            </div>
+            <button type="submit" class="save-submit-btn" id="submitFormBtn">Yadda Saxla</button>
+        </form>
+    </div>
+
+    <!-- Proqram Kartları Şəbəkəsi -->
+    <div class="apps-grid" id="appsGrid"></div>
+</div>
+
+<div class="toast" id="toast">Link kopyalandı!</div>
+
+<script>
+    // 1. Service Worker Qeydiyyatı (Brauzerdən proqram kimi yükləmək üçün)
+    if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+            navigator.serviceWorker.register('./sw.js').catch(() => {});
+        });
+    }
+
+    // 2. Canlı Saat və Azərbaycan dilində Tarix
+    const monthsAz = [
+        "Yanvar", "Fevral", "Mart", "Aprel", "May", "İyun",
+        "İyul", "Avqust", "Sentyabr", "Oktyabr", "Noyabr", "Dekabr"
+    ];
+
+    function updateClockAndDate() {
+        const now = new Date();
+        const hours = String(now.getHours()).padStart(2, '0');
+        const minutes = String(now.getMinutes()).padStart(2, '0');
+        document.getElementById('liveClock').textContent = `${hours}:${minutes}`;
+
+        const day = String(now.getDate()).padStart(2, '0');
+        const month = monthsAz[now.getMonth()];
+        const year = now.getFullYear();
+        document.getElementById('liveDate').textContent = `${day} ${month} ${year}`;
+    }
+    updateClockAndDate();
+    setInterval(updateClockAndDate, 1000);
+
+    // 3. Bakı üçün Canlı Hava Durumu (Open-Meteo API - açarsız, pulsuz)
+    async function fetchBakuWeather() {
+        try {
+            const res = await fetch('https://api.open-meteo.com/v1/forecast?latitude=40.4093&longitude=49.8671&current_weather=true');
+            const data = await res.json();
+            if (data && data.current_weather) {
+                const temp = Math.round(data.current_weather.temperature);
+                const code = data.current_weather.weathercode;
+                document.getElementById('weatherTemp').textContent = `${temp}°C`;
+                let icon = '⛅';
+                if (code === 0) icon = '☀️';
+                else if (code >= 51 && code <= 67) icon = '🌧️';
+                else if (code >= 71 && code <= 77) icon = '❄️';
+                else if (code >= 95) icon = '⛈️';
+                document.getElementById('weatherIcon').textContent = icon;
+            }
+        } catch (e) {
+            // İnternet olmasa standart 14°C qalır
+        }
+    }
+    fetchBakuWeather();
+
+    // 4. Profil Şəkli Yaddaşı
+    const userAvatar = document.getElementById('userAvatar');
+    const profileTrigger = document.getElementById('profileTrigger');
+    const profilePhotoInput = document.getElementById('profilePhotoInput');
+
+    const savedAvatar = localStorage.getItem('launcherUserAvatar');
+    if (savedAvatar) {
+        userAvatar.innerHTML = `<img src="${savedAvatar}" alt="Salman">`;
+    }
+
+    profileTrigger.addEventListener('click', () => profilePhotoInput.click());
+    profilePhotoInput.addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+            localStorage.setItem('launcherUserAvatar', ev.target.result);
+            userAvatar.innerHTML = `<img src="${ev.target.result}" alt="Salman">`;
+            showToast('Profil şəkli yeniləndi!');
+        };
+        reader.readAsDataURL(file);
+    });
+
+    // 5. Proqramların İdarə Edilməsi
+    const defaultApps = [
+        { name: "CoreOS Web", url: "https://salmanbagirzade.github.io/CoreOS/", icon: null },
+        { name: "Qənaət İzləyici", url: "https://github.com/salmanbagirzade", icon: null }
+    ];
+
+    let apps = JSON.parse(localStorage.getItem('salmanLauncherSites')) || defaultApps;
+    let tempIconData = null;
+
+    const appsGrid = document.getElementById('appsGrid');
+    const addPopover = document.getElementById('addPopover');
+    const togglePopoverBtn = document.getElementById('togglePopoverBtn');
+    const closePopoverBtn = document.getElementById('closePopoverBtn');
+    const siteForm = document.getElementById('siteForm');
+    const iconUploadBox = document.getElementById('iconUploadBox');
+    const siteIconInput = document.getElementById('siteIconInput');
+
+    function saveApps() {
+        localStorage.setItem('salmanLauncherSites', JSON.stringify(apps));
+    }
+
+    function formatUrl(url) {
+        url = url.trim();
+        if (!/^https?:\/\//i.test(url)) return 'https://' + url;
+        return url;
+    }
+
+    function getCleanDomain(url) {
+        try {
+            const u = new URL(formatUrl(url));
+            return u.hostname + (u.pathname !== '/' ? u.pathname : '');
+        } catch {
+            return url;
+        }
+    }
+
+    function showToast(msg) {
+        const toast = document.getElementById('toast');
+        toast.textContent = msg;
+        toast.classList.add('show');
+        setTimeout(() => toast.classList.remove('show'), 2200);
+    }
+
+    function renderApps() {
+        appsGrid.innerHTML = '';
+
+        apps.forEach((app, index) => {
+            const card = document.createElement('div');
+            card.className = 'app-card';
+
+            // Kartın əsas hissəsinə basanda proqramı aç
+            card.addEventListener('click', (e) => {
+                if (e.target.closest('.action-btn')) return;
+                window.open(formatUrl(app.url), '_blank');
+            });
+
+            const logoHtml = app.icon
+                ? `<img src="${app.icon}" alt="${app.name}">`
+                : app.name.charAt(0).toUpperCase();
+
+            card.innerHTML = `
+                <div class="card-top">
+                    <div class="app-logo">${logoHtml}</div>
+                    <div class="mini-preview">
+                        <div class="preview-dots"><span></span><span></span><span></span></div>
+                        <div class="preview-label">${app.name}</div>
+                        <div style="height:3px; width:55%; background:rgba(94,194,255,0.35); border-radius:2px; margin:0 auto;"></div>
+                    </div>
+                </div>
+                <div class="card-info">
+                    <div class="card-title">${app.name}</div>
+                    <div class="card-domain">${getCleanDomain(app.url)}</div>
+                </div>
+                <div class="card-actions">
+                    <button class="action-btn open-btn" title="Yeni pəncərədə aç">
+                        <svg viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+                    </button>
+                    <button class="action-btn edit-btn" title="Düzəliş et">
+                        <svg viewBox="0 0 24 24"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></svg>
+                    </button>
+                    <button class="action-btn copy-btn" title="Linki kopyala (Sağ klik: Sil)">
+                        <svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+                    </button>
+                </div>
+            `;
+
+            // 1-ci düymə: Aç
+            card.querySelector('.open-btn').addEventListener('click', () => {
+                window.open(formatUrl(app.url), '_blank');
+            });
+
+            // 2-ci düymə: Redaktə et (və ya silmək imkanı)
+            card.querySelector('.edit-btn').addEventListener('click', () => {
+                openEditPopover(index);
+            });
+
+            // 3-cü düymə: Linki kopyala (Sağ klikdə silmə sorğusu)
+            const copyBtn = card.querySelector('.copy-btn');
+            copyBtn.addEventListener('click', () => {
+                navigator.clipboard.writeText(formatUrl(app.url));
+                showToast('Link buferə kopyalandı!');
+            });
+            copyBtn.addEventListener('contextmenu', (e) => {
+                e.preventDefault();
+                if (confirm(`"${app.name}" siyahıdan silinsin?`)) {
+                    apps.splice(index, 1);
+                    saveApps();
+                    renderApps();
+                    showToast('Proqram silindi');
+                }
+            });
+
+            appsGrid.appendChild(card);
+        });
+    }
+
+    // Popover aç/bağla
+    togglePopoverBtn.addEventListener('click', () => {
+        if (addPopover.classList.contains('active')) {
+            addPopover.classList.remove('active');
+        } else {
+            resetForm();
+            addPopover.classList.add('active');
+            document.getElementById('siteName').focus();
+        }
+    });
+
+    closePopoverBtn.addEventListener('click', () => addPopover.classList.remove('active'));
+
+    function resetForm() {
+        siteForm.reset();
+        document.getElementById('editIndex').value = '-1';
+        document.getElementById('formTitle').textContent = 'Yeni Proqram Əlavə Et';
+        document.getElementById('submitFormBtn').textContent = 'Əlavə Et';
+        tempIconData = null;
+        iconUploadBox.innerHTML = '<span id="iconPlaceholder">+</span>';
+        const oldDel = document.getElementById('deleteInFormBtn');
+        if (oldDel) oldDel.remove();
+    }
+
+    function openEditPopover(index) {
+        const app = apps[index];
+        resetForm();
+        document.getElementById('editIndex').value = index;
+        document.getElementById('formTitle').textContent = 'Proqrama Düzəliş Et';
+        document.getElementById('submitFormBtn').textContent = 'Yenilə';
+        document.getElementById('siteName').value = app.name;
+        document.getElementById('siteUrl').value = app.url;
+        tempIconData = app.icon;
+        if (app.icon) {
+            iconUploadBox.innerHTML = `<img src="${app.icon}" alt="ikon">`;
+        }
+
+        // Redaktə rejimində Sil düyməsi də əlavə et
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.id = 'deleteInFormBtn';
+        delBtn.textContent = 'Proqramı Sil';
+        delBtn.style.cssText = 'width:100%; margin-top:8px; padding:9px; border-radius:10px; border:1px solid #ff5c6c; background:rgba(255,92,108,0.12); color:#ff5c6c; cursor:pointer; font-weight:600;';
+        delBtn.onclick = () => {
+            if (confirm(`"${app.name}" silinsin?`)) {
+                apps.splice(index, 1);
+                saveApps();
+                renderApps();
+                addPopover.classList.remove('active');
+            }
+        };
+        siteForm.appendChild(delBtn);
+
+        addPopover.classList.add('active');
+    }
+
+    // İkon şəkli seçimi
+    iconUploadBox.addEventListener('click', () => siteIconInput.click());
+    siteIconInput.addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+            tempIconData = ev.target.result;
+            iconUploadBox.innerHTML = `<img src="${tempIconData}" alt="ikon">`;
+        };
+        reader.readAsDataURL(file);
+    });
+
+    // Formu yadda saxla
+    siteForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('siteName').value.trim();
+        const url = formatUrl(document.getElementById('siteUrl').value);
+        const editIdx = parseInt(document.getElementById('editIndex').value, 10);
+
+        if (editIdx >= 0) {
+            apps[editIdx] = { name, url, icon: tempIconData };
+            showToast('Dəyişikliklər yadda saxlanıldı!');
+        } else {
+            apps.push({ name, url, icon: tempIconData });
+            showToast('Yeni proqram əlavə edildi!');
+        }
+
+        saveApps();
+        renderApps();
+        addPopover.classList.remove('active');
+    });
+
+    renderApps();
+</script>
+</body>
+</html>
